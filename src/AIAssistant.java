@@ -82,7 +82,7 @@ public class AIAssistant {
     /** Feature 3: answers a free question, using the student's data as context. */
     public String ask(String username, String question) throws AIServiceException {
         String prompt = "You are 'Coach', a friendly money coach for a Malaysian university student. "
-                + "Answer the student's question in max 100 words, plain text, using RM. "
+                + "Answer the student's question in max 100 words, plain text, no markdown, using RM. "
                 + "Use their data when it helps.\n\nStudent data:\n"
                 + reports.buildAISummary(username, InputHelper.currentMonth())
                 + "\nQuestion: " + question;

@@ -79,7 +79,7 @@ java -cp out Main
 
 ## AI setup (for the evaluator)
 1. Copy `config.example.txt` and rename the copy to `config.txt`.
-2. Replace `your_api_key_here` with a real API key. The default is Z.AI (`glm-4.5-flash`, free tier). Any OpenAI-compatible chat API works: change `API_URL` and `MODEL`.
+2. Replace `your_api_key_here` with a real API key. The default is ILMU by YTL AI Labs (`ilmu-v3.1`), a Malaysian AI service. Any OpenAI-compatible chat API works: change `API_URL` and `MODEL`.
 3. Run the app, log in as `demo`, and open **AI Coach** (GUI) or **8. AI Money Coach** (text menu). The status at the top of the chat says **AI online** when a key is set.
 
 `config.txt` is in `.gitignore`, so the real key is never in the source code or on GitHub. Without a key, the app runs in offline mode.
@@ -94,7 +94,7 @@ Fields are separated by `|`. The `|` character is removed from user input so it 
 | `data/budgets.txt` | `username\|month\|limit` | `demo\|2026-12\|450.00` |
 | `data/goals.txt` | `username\|name\|target\|saved\|deadline` | `demo\|New laptop\|3000.00\|850.00\|2027-03-31` |
 | `data/categories.txt` | one category name per line | `Food` |
-| `config.txt` | `KEY=value` lines (`API_KEY`, `API_URL`, `MODEL`) | `MODEL=glm-4.5-flash` |
+| `config.txt` | `KEY=value` lines (`API_KEY`, `API_URL`, `MODEL`) | `MODEL=ilmu-v3.1` |
 | `ai_log.txt` | `[yyyy-MM-dd HH:mm] user=<name> feature=<feature>`, then the reply, then a dashed line | `[2026-12-05 11:51] user=demo feature=saving-tips` |
 | `reports/report_<user>_<month>.txt` | the monthly report exactly as shown on screen | `reports/report_demo_2026-12.txt` |
 
@@ -198,7 +198,8 @@ Violet and pink for the brand, *sen* gold for the logo and highlights, green for
 |---|---|
 | ![Login](docs/screenshots/01_login.png) | ![Transactions](docs/screenshots/03_transactions.png) |
 | ![Add transaction](docs/screenshots/04_add.png) | ![Budget and goals](docs/screenshots/05_budget.png) |
-| ![Reports](docs/screenshots/06_reports.png) | ![AI coach](docs/screenshots/07_ai.png) |
+| ![Reports](docs/screenshots/06_reports.png) | ![AI coach online (ILMU)](docs/screenshots/17_ai_online.png) |
+| ![AI coach offline fallback](docs/screenshots/07_ai.png) | ![Admin users](docs/screenshots/09_admin_users.png) |
 | ![Admin overview](docs/screenshots/08_admin.png) | ![Admin categories](docs/screenshots/10_admin_categories.png) |
 
 ## Suggested team split

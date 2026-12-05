@@ -99,6 +99,14 @@ public class ReportGenerator {
         sb.append("Total expenses: ").append(InputHelper.formatRM(tracker.getTotalExpense(username, month))).append("\n");
         Budget b = tracker.findBudget(username, month);
         sb.append("Monthly budget: ").append(b == null ? "not set" : InputHelper.formatRM(b.getLimit())).append("\n");
+        if (b != null && b.getLimit() > 0) {
+            // work the numbers out here so the AI does not have to do the maths
+            double spent = tracker.getTotalExpense(username, month);
+            double left = b.getLimit() - spent;
+            sb.append(left >= 0 ? "Budget left this month: " + InputHelper.formatRM(left)
+                                : "Over budget by: " + InputHelper.formatRM(-left));
+            sb.append(" (").append(Math.round(spent * 100 / b.getLimit())).append("% of budget used)\n");
+        }
         sb.append("Current balance: ").append(InputHelper.formatRM(tracker.getBalance(username))).append("\n");
         sb.append("Spending by category:\n");
         for (int i = 0; i < Category.getCount(); i++) {

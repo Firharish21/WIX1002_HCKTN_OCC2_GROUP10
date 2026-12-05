@@ -23,8 +23,8 @@ public class AIHelper {
     /** Loads settings from the config file. Missing values are left empty. */
     public AIHelper(String configFile) {
         apiKey = "";
-        apiUrl = "https://api.z.ai/api/paas/v4/chat/completions";
-        model = "glm-4.5-flash";
+        apiUrl = "https://api.ilmu.ai/v1/chat/completions";
+        model = "ilmu-v3.1";
         try (Scanner in = new Scanner(new File(configFile))) {
             while (in.hasNextLine()) {
                 String line = in.nextLine().trim();

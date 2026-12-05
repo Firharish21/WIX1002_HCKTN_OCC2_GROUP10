@@ -1,5 +1,5 @@
 # Copy this file, rename the copy to config.txt, and put your real API key in it.
 # config.txt is listed in .gitignore so the real key is never uploaded to GitHub.
 API_KEY=your_api_key_here
-API_URL=https://api.z.ai/api/paas/v4/chat/completions
-MODEL=glm-4.5-flash
+API_URL=https://api.ilmu.ai/v1/chat/completions
+MODEL=ilmu-v3.1
