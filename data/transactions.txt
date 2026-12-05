@@ -1,0 +1,11 @@
+INCOME|T0001|demo|2026-11-01|500.00|Allowance|Monthly from parents
+EXPENSE|T0002|demo|2026-11-03|180.00|Food|Cafeteria for 2 weeks
+EXPENSE|T0003|demo|2026-11-10|45.00|Transport|Grab to Mid Valley
+EXPENSE|T0004|demo|2026-11-20|120.00|Shopping|Shopee 11.11 sale
+INCOME|T0005|demo|2026-12-01|500.00|Allowance|Monthly from parents
+INCOME|T0006|demo|2026-12-02|240.00|Part-time Job|Cafe shifts week 1
+EXPENSE|T0007|demo|2026-12-02|15.50|Food|Nasi lemak and teh tarik
+EXPENSE|T0008|demo|2026-12-02|60.00|Education|Reference book
+EXPENSE|T0009|demo|2026-12-03|85.00|Entertainment|Concert ticket
+EXPENSE|T0010|demo|2026-12-03|32.00|Transport|Touch n Go reload
+EXPENSE|T0011|demo|2026-12-04|210.00|Food|Groceries and mamak

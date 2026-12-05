@@ -1,0 +1,7 @@
+Food
+Transport
+Entertainment
+Shopping
+Bills
+Education
+Others

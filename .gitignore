@@ -1,0 +1,9 @@
+# real API key - never commit
+config.txt
+# generated at runtime
+ai_log.txt
+reports/
+build/
+dist/
+nbproject/private/
+*.class
