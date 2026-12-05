@@ -217,7 +217,7 @@ public class LoginFrame extends JFrame {
             g2.drawString("Let's watch every sen.", 54, 217);
 
             String[] features = {"Track income & expenses", "Budget alerts before you overspend",
-                "Savings goals and achievement badges", "AI money coach & auto-categories"};
+                "Savings goals with progress", "AI money coach & auto-categories"};
             int y = 352;
             for (int i = 0; i < features.length; i++) {
                 g2.setColor(Theme.GOLD);

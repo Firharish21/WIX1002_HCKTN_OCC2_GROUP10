@@ -65,8 +65,6 @@ public class StudentFrame extends JFrame {
     private JLabel tipLabel = new JLabel();
     private SenMascot mascot = new SenMascot(74);
     private JLabel moodLabel = new JLabel();
-    private BadgePanel badges = new BadgePanel();
-    private JLabel badgeTitle = Theme.cardTitle("Achievements");
     private javax.swing.Timer countUp;   // animates the balance when the dashboard opens
     private double shownBalance = 0;
     private DonutChartPanel donut;
@@ -304,16 +302,8 @@ public class StudentFrame extends JFrame {
         // recent + goals
         grid.add(card("Recent transactions", recentList), at(0, 2, 2, 2, 0.6));
         GridBagConstraints gc = at(2, 2, 2, 2, 0.6);
-        gc.insets = new Insets(0, 0, 16, 0);
+        gc.insets = new Insets(0, 0, 0, 0);
         grid.add(card("Savings goals", goalsMini), gc);
-
-        // achievement badges across the full width
-        RoundedPanel badgeCard = new RoundedPanel(new BorderLayout());
-        badgeCard.add(badgeTitle, BorderLayout.NORTH);
-        badgeCard.add(badges, BorderLayout.CENTER);
-        GridBagConstraints bc = at(0, 3, 4, 1, 0);
-        bc.insets = new Insets(0, 0, 0, 0);
-        grid.add(badgeCard, bc);
 
         // scroll when the window is shorter than the dashboard, so charts keep their size
         JScrollPane dashScroll = new JScrollPane(grid);
@@ -350,32 +340,6 @@ public class StudentFrame extends JFrame {
         shownBalance = target;
         heroBalance.setText(InputHelper.formatRM(start));
         countUp.start();
-    }
-
-    /** Works out which achievement badges the student has earned. */
-    private void refreshBadges(double income, double expense, Budget b) {
-        int count = tracker.countTransactionsFor(username);
-        SavingsGoal[] goals = tracker.getGoalsFor(username);
-        boolean goalReached = false;
-        for (int i = 0; i < goals.length; i++) {
-            if (goals[i].isComplete()) goalReached = true;
-        }
-        // under budget for this month and the two before it
-        boolean streak = true;
-        java.time.YearMonth ym = java.time.YearMonth.now();
-        for (int i = 0; i < 3; i++) {
-            String m = ym.minusMonths(i).toString();
-            Budget mb = tracker.findBudget(username, m);
-            if (mb == null || mb.isExceeded(tracker.getTotalExpense(username, m))) streak = false;
-        }
-        badges.clear();
-        badges.addBadge("First step", "Log a transaction", NavIcon.LIST, Theme.PURPLE, count >= 1);
-        badges.addBadge("Ten tracked", "Log 10 transactions", NavIcon.REPORT, new Color(9, 132, 227), count >= 10);
-        badges.addBadge("Budget boss", "Stay under budget", NavIcon.TARGET, Theme.INCOME, b != null && !b.isExceeded(expense));
-        badges.addBadge("In the green", "Earn more than you spend", NavIcon.WALLET, Theme.ACCENT, income > expense);
-        badges.addBadge("Goal getter", "Reach a savings goal", NavIcon.SPARKLE, Theme.PINK, goalReached);
-        badges.addBadge("3-month streak", "Under budget 3 months", NavIcon.DASHBOARD, Theme.GOLD_DARK, streak);
-        badgeTitle.setText("Achievements  ·  " + badges.getEarnedCount() + " of " + badges.getBadgeCount() + " earned");
     }
 
     /** One of the three small translucent stat boxes inside the hero card. */
@@ -1255,7 +1219,6 @@ public class StudentFrame extends JFrame {
         int mood = SenMascot.moodFor(b == null ? -1 : b.percentUsed(expense));
         mascot.setMood(mood);
         moodLabel.setText("<html><body style='width:110px'>" + SenMascot.lineFor(mood) + "</body></html>");
-        refreshBadges(income, expense, b);
         if (b == null) {
             dashRing.clear("not set");
             dashBudgetText.setText("Set one in Budget & Goals");

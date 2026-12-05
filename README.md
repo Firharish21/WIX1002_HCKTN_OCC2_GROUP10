@@ -30,7 +30,6 @@
 | **Savings goals**: create, add money, see progress, delete | Budget & Goals | 10 |
 | 6-month income vs. expense trend chart, tip of the day | Dashboard | |
 | **Sen the mascot** reacts to the budget (happy, okay, worried, over budget, sleepy) | Dashboard | |
-| **Achievement badges** (First step, Ten tracked, Budget boss, In the green, Goal getter, 3-month streak) | Dashboard | |
 
 ### Admin
 | Feature | GUI page | Text menu |
@@ -101,7 +100,7 @@ Fields are separated by `|`. The `|` character is removed from user input so it 
 
 Dates use `YYYY-MM-DD` and months use `YYYY-MM`. Lines that can't be parsed are skipped with a warning instead of crashing the program.
 
-## Class design (37 classes)
+## Class design (36 classes)
 
 ### Logic (20 classes)
 | Class | Purpose |
@@ -127,7 +126,7 @@ Dates use `YYYY-MM-DD` and months use `YYYY-MM`. Lines that can't be parsed are 
 | `AIServiceException` | Custom checked exception for AI failures |
 | `InvalidAmountException` | Custom checked exception for invalid money amounts |
 
-### GUI (17 classes)
+### GUI (16 classes)
 | Class | Purpose |
 |---|---|
 | `LoginFrame` | Welcome screen with Sen and animated floating coins (`javax.swing.Timer`), login and register |
@@ -146,13 +145,12 @@ Dates use `YYYY-MM-DD` and months use `YYYY-MM`. Lines that can't be parsed are 
 | `TransactionTableModel` | JTable model that reads straight from the transaction array |
 | `UserTableModel` | JTable model for the admin user list |
 | `SenMascot` | Sen, the coin mascot, drawn with Java 2D in 5 moods; also draws the logo coin |
-| `BadgePanel` | Achievement medals kept in parallel arrays; earned in colour, locked in grey |
 
 ## Requirement checklist
 
 | Requirement | Where it is met |
 |---|---|
-| At least 10 classes | 37 classes in `src/` |
+| At least 10 classes | 36 classes in `src/` |
 | Text menu that reads input with `Scanner` | `BudgetApp`, `Student.showMenu()`, `Admin.showMenu()`, `InputHelper` |
 | Plain arrays + `int` counter; no `ArrayList`/`LinkedList`/`HashMap` | `User[]`+`userCount`, `Transaction[]`+`transactionCount`, `Budget[]`+`budgetCount`, `SavingsGoal[]`+`goalCount`, `String[]`+`count` |
 | Loops for search, add, delete | `BudgetTracker` (add grows the array by copying; delete shifts elements left), `UserManager`, `Category` |
