@@ -99,6 +99,7 @@ public class StudentFrame extends JFrame {
     private JTextField budgetAmountField = Theme.field(8);
     private ProgressRing budgetRing = new ProgressRing(150);
     private JLabel budgetInfo = new JLabel();
+    private JPanel budgetHistoryList = verticalPanel();
     private CategoryChartPanel categoryBars;
     private JPanel goalsList = scrollableVertical();
     private JTextField goalNameField = Theme.field(12);
@@ -784,6 +785,21 @@ public class StudentFrame extends JFrame {
         budgetBody.add(top, BorderLayout.NORTH);
         budgetBody.add(categoryBars, BorderLayout.CENTER);
 
+        // budget history: every month at once, click a row to open that month
+        JScrollPane historyScroll = new JScrollPane(budgetHistoryList, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        historyScroll.setBorder(new EmptyBorder(0, 0, 0, 0));
+        historyScroll.setOpaque(false);
+        historyScroll.getViewport().setOpaque(false);
+        historyScroll.getVerticalScrollBar().setUnitIncrement(16);
+        historyScroll.setPreferredSize(new Dimension(10, 150));
+        JPanel history = new JPanel(new BorderLayout(0, 8));
+        history.setOpaque(false);
+        history.add(Theme.label("Budget history (click a month to open it)", Font.BOLD, 13, Theme.TEXT),
+                BorderLayout.NORTH);
+        history.add(historyScroll, BorderLayout.CENTER);
+        budgetBody.add(history, BorderLayout.SOUTH);
+
         // goals
         ModernButton create = new ModernButton("Create goal", Theme.ACCENT);
         create.addActionListener(e -> createGoal());
@@ -844,6 +860,48 @@ public class StudentFrame extends JFrame {
                     + status + "</html>");
         }
         categoryBars.showMonth(month);
+        fillBudgetHistory(month);
+    }
+
+    /** Lists every month that has a budget (from BudgetTracker.getBudgetsFor), newest first. */
+    private void fillBudgetHistory(String selectedMonth) {
+        budgetHistoryList.removeAll();
+        Budget[] list = tracker.getBudgetsFor(username);
+        if (list.length == 0) {
+            budgetHistoryList.add(Theme.label("No budgets yet - set your first one above.", Font.PLAIN, 13, Theme.MUTED));
+        }
+        for (int i = 0; i < list.length; i++) {
+            Budget b = list[i];
+            double spent = tracker.getTotalExpense(username, b.getMonth());
+            double pct = b.percentUsed(spent);
+            boolean selected = b.getMonth().equals(selectedMonth);
+
+            JLabel status = Theme.label(b.isExceeded(spent)
+                    ? "Over by " + InputHelper.formatRM(-b.getRemaining(spent))
+                    : Math.round(pct) + "% used", Font.BOLD, 13, ProgressRing.colorFor(pct));
+            JPanel line = new JPanel(new GridLayout(1, 4, 8, 0));
+            line.setBackground(selected ? Theme.SOFT_PURPLE : Theme.CARD);
+            line.setOpaque(true);
+            line.setBorder(new EmptyBorder(7, 10, 7, 10));
+            line.add(Theme.label(b.getMonth(), Font.BOLD, 13, Theme.TEXT));
+            line.add(Theme.label(InputHelper.formatRM(b.getLimit()), Font.PLAIN, 13, Theme.TEXT));
+            line.add(Theme.label(InputHelper.formatRM(spent) + " spent", Font.PLAIN, 13, Theme.MUTED));
+            line.add(status);
+            line.setAlignmentX(Component.LEFT_ALIGNMENT);
+            line.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+            line.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            String month = b.getMonth();
+            line.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    budgetMonthField.setText(month);
+                    refreshBudget();
+                }
+            });
+            budgetHistoryList.add(line);
+        }
+        budgetHistoryList.revalidate();
+        budgetHistoryList.repaint();
     }
 
     private void setBudget() {

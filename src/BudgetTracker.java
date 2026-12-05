@@ -256,6 +256,38 @@ public class BudgetTracker {
         return null;
     }
 
+    /**
+     * Budget history: all of a user's budgets, newest month first.
+     * First loop counts them, second loop copies them, then a bubble sort
+     * orders them by month ("YYYY-MM" strings sort correctly with compareTo).
+     */
+    public Budget[] getBudgetsFor(String username) {
+        int found = 0;
+        for (int i = 0; i < budgetCount; i++) {
+            if (budgets[i].getUsername().equals(username)) {
+                found++;
+            }
+        }
+        Budget[] result = new Budget[found];
+        int k = 0;
+        for (int i = 0; i < budgetCount; i++) {
+            if (budgets[i].getUsername().equals(username)) {
+                result[k] = budgets[i];
+                k++;
+            }
+        }
+        for (int i = 0; i < result.length - 1; i++) {
+            for (int j = 0; j < result.length - 1 - i; j++) {
+                if (result[j].getMonth().compareTo(result[j + 1].getMonth()) < 0) {
+                    Budget temp = result[j];
+                    result[j] = result[j + 1];
+                    result[j + 1] = temp;
+                }
+            }
+        }
+        return result;
+    }
+
     public int getBudgetCount() { return budgetCount; }
     public Budget getBudget(int index) { return budgets[index]; }
 

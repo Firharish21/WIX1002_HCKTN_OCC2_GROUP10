@@ -28,6 +28,7 @@
 | **AI Money Coach**: saving tips, budget plan, free questions | AI Coach | 8 |
 | Change password | (text menu) | 9 |
 | **Savings goals**: create, add money, see progress, delete | Budget & Goals | 10 |
+| **Budget history**: every month's budget, spent and status, newest first (click a month to open it) | Budget & Goals | 11 |
 | 6-month income vs. expense trend chart, tip of the day | Dashboard | |
 | **Sen the mascot** reacts to the budget (happy, okay, worried, over budget, sleepy) | Dashboard | |
 
@@ -116,7 +117,7 @@ Dates use `YYYY-MM-DD` and months use `YYYY-MM`. Lines that can't be parsed are 
 | `Expense` extends `Transaction` | Negative amount, category |
 | `Budget` | Monthly limit; `isExceeded()`, `percentUsed()`, `getRemaining()` |
 | `SavingsGoal` | Target, saved amount, deadline; `addSaving()` throws `InvalidAmountException` |
-| `BudgetTracker` | `Transaction[]`, `Budget[]`, `SavingsGoal[]`, each with its own `int` counter; loop-based add, search, delete and totals |
+| `BudgetTracker` | `Transaction[]`, `Budget[]`, `SavingsGoal[]`, each with its own `int` counter; loop-based add, search, delete and totals; `getBudgetsFor()` sorts the budget history with a bubble sort |
 | `Category` | `String[]` of expense categories + `int` counter |
 | `FileManager` | Loads and saves all `.txt` files; writes reports; appends to the AI log |
 | `ReportGenerator` | Monthly report, AI data summary, 6-month trend (`double[][]`) |
@@ -153,7 +154,7 @@ Dates use `YYYY-MM-DD` and months use `YYYY-MM`. Lines that can't be parsed are 
 | At least 10 classes | 36 classes in `src/` |
 | Text menu that reads input with `Scanner` | `BudgetApp`, `Student.showMenu()`, `Admin.showMenu()`, `InputHelper` |
 | Plain arrays + `int` counter; no `ArrayList`/`LinkedList`/`HashMap` | `User[]`+`userCount`, `Transaction[]`+`transactionCount`, `Budget[]`+`budgetCount`, `SavingsGoal[]`+`goalCount`, `String[]`+`count` |
-| Loops for search, add, delete | `BudgetTracker` (add grows the array by copying; delete shifts elements left), `UserManager`, `Category` |
+| Loops for search, add, delete | `BudgetTracker` (add grows the array by copying; delete shifts elements left; budget history uses nested loops for a bubble sort), `UserManager`, `Category` |
 | Save to `.txt`, reload on restart, documented formats | `FileManager`; formats table above |
 | Reports saved to file | `ReportGenerator` → `reports/report_<user>_<month>.txt` |
 | Menus and business rules for every role | Student (10 options) and Admin (5 options), in both the GUI and the text menu |
@@ -204,10 +205,9 @@ Violet and pink for the brand, *sen* gold for the logo and highlights, green for
 
 ## Suggested team split
 
-| Member | Classes | Topics to explain at the viva |
+| Member | Classes (9 each, 36 in total) | Topics to explain at the viva |
 |---|---|---|
-| 1 | `Main`, `BudgetApp`, `User`, `Student`, `Admin`, `UserManager` | Menus, roles, inheritance, polymorphism |
-| 2 | `Transaction`, `Income`, `Expense`, `Budget`, `SavingsGoal`, `BudgetTracker`, `Category` | Arrays and counters, loops, budget and goal rules |
-| 3 | `FileManager`, `ReportGenerator`, `InputHelper`, `InvalidAmountException` | File I/O, file formats, 2D arrays, input validation |
-| 4 | `AIHelper`, `AIAssistant`, `AIServiceException` | HTTP, manual JSON, fallbacks, logging |
-| 5 | GUI classes (`LoginFrame`, `StudentFrame`, `AdminFrame` and components) | Swing layouts, events, custom painting |
+| 1 (leader) | `Main`, `BudgetApp`, `User`, `Student`, `Admin`, `UserManager`, `LoginFrame`, `AdminFrame`, `UserTableModel` | Menus, roles, inheritance, polymorphism, login and admin screens |
+| 2 | `Transaction`, `Income`, `Expense`, `Budget`, `SavingsGoal`, `BudgetTracker`, `Category`, `TransactionTableModel`, `ProgressRing` | Arrays and counters, add/search/delete loops, budget and goal rules, JTable model |
+| 3 | `FileManager`, `ReportGenerator`, `InputHelper`, `InvalidAmountException`, `TrendChartPanel`, `CategoryChartPanel`, `DonutChartPanel`, `Theme`, `Toast` | File I/O, file formats, 2D arrays, input validation, charts drawn with Java 2D |
+| 4 | `AIHelper`, `AIAssistant`, `AIServiceException`, `StudentFrame`, `SidebarPanel`, `NavIcon`, `ModernButton`, `RoundedPanel`, `SenMascot` | HTTP, manual JSON, fallbacks, logging, the student dashboard and custom components |

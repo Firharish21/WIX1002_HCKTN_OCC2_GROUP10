@@ -39,8 +39,9 @@ public class Student extends User {
             System.out.println("8. AI Money Coach (tips, budget plan, ask a question)");
             System.out.println("9. Change password");
             System.out.println("10. Savings goals");
+            System.out.println("11. Budget history (all months)");
             System.out.println("0. Log out");
-            int choice = InputHelper.readInt("Choose: ", 0, 10);
+            int choice = InputHelper.readInt("Choose: ", 0, 11);
             switch (choice) {
                 case 1: recordIncome(app); break;
                 case 2: recordExpense(app); break;
@@ -52,6 +53,7 @@ public class Student extends User {
                 case 8: aiCoachMenu(app); break;
                 case 9: changePassword(app); break;
                 case 10: goalsMenu(app); break;
+                case 11: budgetHistory(tracker); break;
                 case 0: running = false; break;
             }
         }
@@ -256,6 +258,30 @@ public class Student extends User {
         System.out.printf("  Expenses       : %12s%n", InputHelper.formatRM(expense));
         System.out.printf("  Net            : %12s%n", InputHelper.formatRM(income - expense));
         System.out.println(rg.budgetStatus(username, month));
+    }
+
+    /** Prints every month's budget with what was spent, newest month first. */
+    private void budgetHistory(BudgetTracker tracker) {
+        System.out.println("\n-- Budget History --");
+        Budget[] list = tracker.getBudgetsFor(username);
+        if (list.length == 0) {
+            System.out.println("No budgets yet. Use option 4 to set one.");
+            return;
+        }
+        System.out.printf("%-9s %12s %12s %12s %6s  %s%n", "Month", "Budget", "Spent", "Left", "Used", "Status");
+        int over = 0;
+        for (int i = 0; i < list.length; i++) {
+            Budget b = list[i];
+            double spent = tracker.getTotalExpense(username, b.getMonth());
+            String status = b.isExceeded(spent) ? "OVER" : b.percentUsed(spent) >= 80 ? "Careful" : "On track";
+            if (b.isExceeded(spent)) {
+                over++;
+            }
+            System.out.printf("%-9s %12s %12s %12s %5.0f%%  %s%n", b.getMonth(),
+                    InputHelper.formatRM(b.getLimit()), InputHelper.formatRM(spent),
+                    InputHelper.formatRM(b.getRemaining(spent)), b.percentUsed(spent), status);
+        }
+        System.out.println(list.length + " month(s) with a budget, " + over + " over budget.");
     }
 
     /** Sets or updates the budget for a month. */
