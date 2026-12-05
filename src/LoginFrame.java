@@ -35,7 +35,7 @@ public class LoginFrame extends JFrame {
     private JPasswordField passwordField = new JPasswordField(18);
     private JPasswordField confirmField = new JPasswordField(18);
     private JLabel confirmLabel = Theme.label("Confirm password", Font.BOLD, 12, Theme.TEXT);
-    private ModernButton mainButton = new ModernButton("Log in", Theme.PURPLE);
+    private ModernButton mainButton = new ModernButton("Log in", Theme.PURPLE).withGradient(Theme.PINK);
     private ModernButton switchButton = ModernButton.ghost("New here? Create a student account", Theme.PURPLE);
     private JLabel hint = Theme.label("Demo  demo / demo123     Admin  admin / admin123", Font.PLAIN, 12, Theme.MUTED);
 
@@ -48,7 +48,7 @@ public class LoginFrame extends JFrame {
     }
 
     public LoginFrame(BudgetApp app) {
-        super("SpendWise - Student Budget Tracker");
+        super(Theme.APP_NAME + " - Student Budget Tracker");
         this.app = app;
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -146,10 +146,27 @@ public class LoginFrame extends JFrame {
         user.openDashboard(app).setVisible(true);   // StudentFrame or AdminFrame
     }
 
-    /** The illustrated gradient banner on the left. */
+    /**
+     * The illustrated banner on the left: Sen the coin mascot with coins that
+     * float up and down (a javax.swing.Timer moves them 30 times a second).
+     */
     private static class BannerPanel extends JPanel {
+        private double phase = 0;
+        private javax.swing.Timer timer;
+
         BannerPanel() {
             setPreferredSize(new Dimension(430, 600));
+            timer = new javax.swing.Timer(33, e -> {
+                phase += 0.06;
+                repaint();
+            });
+            timer.start();
+        }
+
+        @Override
+        public void removeNotify() {
+            timer.stop();   // stop animating once the window closes
+            super.removeNotify();
         }
 
         @Override
@@ -162,54 +179,58 @@ public class LoginFrame extends JFrame {
             g2.setPaint(new GradientPaint(0, 0, Theme.SIDEBAR, w, h, Theme.PURPLE));
             g2.fillRect(0, 0, w, h);
 
-            // decorative circles
-            g2.setColor(new Color(255, 255, 255, 18));
-            g2.fillOval(w - 180, -80, 300, 300);
-            g2.fillOval(-90, h - 200, 260, 260);
-            g2.setColor(new Color(0, 184, 148, 60));
-            g2.fillOval(w - 120, h - 150, 170, 170);
+            // soft glows
+            g2.setColor(new Color(236, 72, 153, 55));
+            g2.fillOval(w - 170, h - 190, 280, 280);
+            g2.setColor(new Color(255, 255, 255, 16));
+            g2.fillOval(-110, -120, 300, 300);
+            g2.setColor(new Color(255, 186, 40, 30));
+            g2.fillOval(w - 260, 110, 250, 250);
 
-            // floating "coins"
-            drawCoin(g2, w - 150, 170, 64);
-            drawCoin(g2, w - 92, 238, 40);
-            drawCoin(g2, w - 196, 250, 30);
-
-            // text
+            // wordmark and tagline
+            g2.setFont(Theme.font(Font.BOLD, 40));
+            g2.setColor(Theme.GOLD);
+            g2.drawString("SEN", 44, 96);
+            int sw = g2.getFontMetrics().stringWidth("SEN");
             g2.setColor(Color.WHITE);
-            g2.setFont(Theme.font(Font.BOLD, 34));
-            g2.drawString("SpendWise", 44, 110);
+            g2.drawString("sible", 44 + sw, 96);
             g2.setFont(Theme.font(Font.PLAIN, 16));
-            g2.setColor(new Color(215, 218, 245));
-            g2.drawString("Your money, made simple.", 46, 142);
+            g2.setColor(new Color(225, 215, 250));
+            g2.drawString(Theme.TAGLINE, 46, 126);
+
+            // Sen and floating coins
+            int bob = (int) (Math.sin(phase) * 6);
+            SenMascot.paintMascot(g2, w - 238, 160 + bob, 130, SenMascot.HAPPY);
+            SenMascot.paintCoin(g2, w - 92, 150 + (int) (Math.sin(phase + 1.8) * 8), 38, "sen");
+            SenMascot.paintCoin(g2, w - 290, 262 + (int) (Math.sin(phase + 3.1) * 7), 30, "10");
+            SenMascot.paintCoin(g2, w - 84, 262 + (int) (Math.sin(phase + 4.4) * 6), 24, "5");
+
+            // speech bubble
+            g2.setColor(Color.WHITE);
+            g2.fillRoundRect(40, 176, 150, 54, 18, 18);
+            g2.fillPolygon(new int[] {184, 204, 184}, new int[] {196, 206, 214}, 3);
+            g2.setColor(Theme.TEXT);
+            g2.setFont(Theme.font(Font.BOLD, 13));
+            g2.drawString("Hi, I'm Sen!", 54, 199);
+            g2.setFont(Theme.font(Font.PLAIN, 12));
+            g2.setColor(Theme.MUTED);
+            g2.drawString("Let's watch every sen.", 54, 217);
 
             String[] features = {"Track income & expenses", "Budget alerts before you overspend",
-                "Savings goals with progress", "AI money coach & auto-categories"};
-            int y = 350;
+                "Savings goals and achievement badges", "AI money coach & auto-categories"};
+            int y = 352;
             for (int i = 0; i < features.length; i++) {
-                g2.setColor(Theme.ACCENT);
+                g2.setColor(Theme.GOLD);
                 g2.fillOval(46, y - 14, 20, 20);
-                g2.setColor(Color.WHITE);
+                g2.setColor(Theme.SIDEBAR);
                 g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.drawPolyline(new int[] {51, 55, 62}, new int[] {y - 4, y, y - 8}, 3);
+                g2.setColor(Color.WHITE);
                 g2.setFont(Theme.font(Font.PLAIN, 15));
                 g2.drawString(features[i], 80, y + 1);
                 y += 40;
             }
             g2.dispose();
-        }
-
-        /** A simple gold coin with "RM" on it. */
-        private void drawCoin(Graphics2D g2, int x, int y, int d) {
-            g2.setColor(new Color(240, 180, 40));
-            g2.fillOval(x, y + d / 12, d, d);
-            g2.setColor(new Color(253, 210, 90));
-            g2.fillOval(x, y, d, d);
-            g2.setColor(new Color(230, 165, 30));
-            g2.setStroke(new BasicStroke(Math.max(1.5f, d / 22f)));
-            g2.drawOval(x + d / 7, y + d / 7, d - 2 * d / 7, d - 2 * d / 7);
-            g2.setFont(Theme.font(Font.BOLD, Math.max(9, d / 4)));
-            int tw = g2.getFontMetrics().stringWidth("RM");
-            g2.drawString("RM", x + d / 2 - tw / 2, y + d / 2 + d / 10);
         }
     }
 }

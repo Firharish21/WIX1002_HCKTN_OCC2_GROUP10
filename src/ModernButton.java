@@ -19,6 +19,7 @@ public class ModernButton extends JButton {
 
     private Color fill;
     private Color textColor;
+    private Color gradientEnd;   // null = flat fill
     private boolean hover = false;
 
     public ModernButton(String text, Color fill) {
@@ -30,6 +31,9 @@ public class ModernButton extends JButton {
         this.fill = fill;
         this.textColor = textColor;
         setForeground(textColor);
+        if (Theme.PURPLE.equals(fill)) {
+            gradientEnd = Theme.PINK;   // brand buttons fade from violet to pink
+        }
         setFont(Theme.font(Font.BOLD, 13));
         setContentAreaFilled(false);
         setFocusPainted(false);
@@ -52,6 +56,12 @@ public class ModernButton extends JButton {
         return new ModernButton(text, light, color);
     }
 
+    /** Fills the button with a left-to-right gradient ending in the given colour. */
+    public ModernButton withGradient(Color end) {
+        this.gradientEnd = end;
+        return this;
+    }
+
     /** A button with an icon in front of the text. */
     public ModernButton withIcon(Icon icon) {
         setIcon(icon);
@@ -62,6 +72,7 @@ public class ModernButton extends JButton {
     public void setColors(Color fill, Color textColor) {
         this.fill = fill;
         this.textColor = textColor;
+        this.gradientEnd = Theme.PURPLE.equals(fill) ? Theme.PINK : null;
         setForeground(textColor);
         repaint();
     }
@@ -84,7 +95,12 @@ public class ModernButton extends JButton {
                     ? new Color(fill.getRed(), fill.getGreen(), fill.getBlue(), Math.min(255, fill.getAlpha() + 30))
                     : fill.darker();
         }
-        g2.setColor(c);
+        if (gradientEnd != null && isEnabled()) {
+            Color end = hover ? gradientEnd.darker() : gradientEnd;
+            g2.setPaint(new java.awt.GradientPaint(0, 0, c, getWidth(), getHeight(), end));
+        } else {
+            g2.setColor(c);
+        }
         g2.fillRoundRect(0, 0, getWidth(), getHeight(), 14, 14);
         g2.dispose();
         setForeground(isEnabled() ? textColor : Color.WHITE);

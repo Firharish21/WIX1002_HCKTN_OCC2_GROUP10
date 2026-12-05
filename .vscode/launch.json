@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "SENsible (GUI)",
+            "request": "launch",
+            "mainClass": "Main",
+            "args": "--gui",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "type": "java",
+            "name": "SENsible (text menu)",
+            "request": "launch",
+            "mainClass": "Main",
+            "args": "--console",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}

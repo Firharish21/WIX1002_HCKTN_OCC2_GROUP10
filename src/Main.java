@@ -1,5 +1,5 @@
 /**
- * Main - entry point of the Student Budget Tracker.
+ * Main - entry point of SENsible, the student budget tracker.
  * Lets the user choose the Java Swing GUI or the Scanner text menu.
  * Both use the same backend classes and the same data files.
  *
@@ -24,7 +24,7 @@ public class Main {
             return;
         }
 
-        System.out.println("Student Budget Tracker");
+        System.out.println("SENsible - Student Budget Tracker");
         System.out.println("1. Open graphical interface (Java Swing)");
         System.out.println("2. Use text menu");
         int choice = InputHelper.readInt("Choose: ", 1, 2);

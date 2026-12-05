@@ -17,6 +17,7 @@ public class RoundedPanel extends JPanel {
     private Color background;
     private Color gradientEnd;   // null = flat colour
     private boolean shadow = true;
+    private boolean decorated = false;   // draws glowing circles and a coin (hero card)
 
     /** A white card with the default radius and padding. */
     public RoundedPanel(LayoutManager layout) {
@@ -40,6 +41,11 @@ public class RoundedPanel extends JPanel {
 
     public void setRadius(int radius) {
         this.radius = radius;
+    }
+
+    /** Turns on the decorative circles and gold coin used on the hero card. */
+    public void setDecorated(boolean decorated) {
+        this.decorated = decorated;
     }
 
     public void setShadow(boolean shadow) {
@@ -66,6 +72,15 @@ public class RoundedPanel extends JPanel {
         }
         int inset = shadow ? 3 : 0;
         g2.fillRoundRect(0, 0, w - inset, h - inset - 1, radius, radius);
+        if (decorated) {
+            g2.setClip(new java.awt.geom.RoundRectangle2D.Double(0, 0, w - inset, h - inset - 1, radius, radius));
+            g2.setColor(new Color(255, 255, 255, 26));
+            g2.fillOval(w - 210, -90, 260, 260);
+            g2.setColor(new Color(255, 255, 255, 18));
+            g2.fillOval(w - 120, h - 70, 160, 160);
+            SenMascot.paintCoin(g2, w - 96, 22, 52, "sen");
+            SenMascot.paintCoin(g2, w - 140, 62, 28, "10");
+        }
         g2.dispose();
         super.paintComponent(g);
     }

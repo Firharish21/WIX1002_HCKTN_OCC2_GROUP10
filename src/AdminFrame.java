@@ -42,7 +42,7 @@ public class AdminFrame extends JFrame {
     private JTextArea logArea = new JTextArea();
 
     public AdminFrame(BudgetApp app, Admin admin) {
-        super("SpendWise - Admin");
+        super(Theme.APP_NAME + " - Admin");
         this.app = app;
         userModel = new UserTableModel(app.getUserManager(), app.getTracker());
         overviewTable = new JTable(userModel);
@@ -113,7 +113,7 @@ public class AdminFrame extends JFrame {
         stats.add(statCard("Students", studentsValue, NavIcon.USERS, Theme.PURPLE));
         stats.add(statCard("Transactions", transactionsValue, NavIcon.LIST, Theme.ACCENT));
         stats.add(statCard("Spending tracked", spendingValue, NavIcon.WALLET, Theme.EXPENSE));
-        stats.add(statCard("AI replies logged", aiValue, NavIcon.SPARKLE, new Color(253, 121, 168)));
+        stats.add(statCard("AI replies logged", aiValue, NavIcon.SPARKLE, Theme.PINK));
 
         Theme.styleTable(overviewTable);
         RoundedPanel tableCard = new RoundedPanel(new BorderLayout());
@@ -124,7 +124,7 @@ public class AdminFrame extends JFrame {
         body.setOpaque(false);
         body.add(stats, BorderLayout.NORTH);
         body.add(tableCard, BorderLayout.CENTER);
-        return page("Admin Overview", "How SpendWise is being used.", body);
+        return page("Admin Overview", "How " + Theme.APP_NAME + " is being used.", body);
     }
 
     private JPanel buildUsers() {

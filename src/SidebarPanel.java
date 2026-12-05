@@ -32,7 +32,8 @@ public class SidebarPanel extends JPanel {
     public SidebarPanel(String username, String role, Runnable onLogout) {
         super(new BorderLayout());
         setBackground(Theme.SIDEBAR);
-        setPreferredSize(new Dimension(230, 600));
+        setOpaque(true);
+        setPreferredSize(new Dimension(236, 600));
         setBorder(new EmptyBorder(22, 16, 18, 16));
 
         // logo
@@ -41,8 +42,8 @@ public class SidebarPanel extends JPanel {
         logo.add(new LogoMark(), BorderLayout.WEST);
         JPanel name = new JPanel(new BorderLayout());
         name.setOpaque(false);
-        name.add(Theme.label("SpendWise", Font.BOLD, 19, Color.WHITE), BorderLayout.NORTH);
-        name.add(Theme.label("Student Budget Tracker", Font.PLAIN, 11, new Color(160, 165, 200)), BorderLayout.SOUTH);
+        name.add(Theme.wordmark(21, Color.WHITE), BorderLayout.NORTH);
+        name.add(Theme.label(Theme.TAGLINE, Font.PLAIN, 11, new Color(175, 165, 215)), BorderLayout.SOUTH);
         logo.add(name, BorderLayout.CENTER);
         logo.setBorder(new EmptyBorder(0, 6, 28, 0));
 
@@ -67,6 +68,22 @@ public class SidebarPanel extends JPanel {
         add(logo, BorderLayout.NORTH);
         add(itemsPanel, BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
+    }
+
+    /** Paints the violet gradient and two faint decorative coins. */
+    @Override
+    protected void paintComponent(Graphics g) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        int w = getWidth();
+        int h = getHeight();
+        g2.setPaint(new GradientPaint(0, 0, Theme.SIDEBAR, 0, h, Theme.SIDEBAR_END));
+        g2.fillRect(0, 0, w, h);
+        g2.setColor(new Color(255, 186, 40, 16));
+        g2.fillOval(w - 90, h - 260, 170, 170);
+        g2.setColor(new Color(236, 72, 153, 18));
+        g2.fillOval(-70, h / 2 - 40, 150, 150);
+        g2.dispose();
     }
 
     /** Adds a navigation button. The first one added starts selected. */
@@ -101,12 +118,12 @@ public class SidebarPanel extends JPanel {
 
         NavItem(String text, int iconType, int index, Runnable action) {
             super(text);
-            icon = new NavIcon(iconType, new Color(170, 175, 210));
+            icon = new NavIcon(iconType, new Color(175, 168, 215));
             setIcon(icon);
             setIconTextGap(14);
             setHorizontalAlignment(LEFT);
             setFont(Theme.font(Font.PLAIN, 14));
-            setForeground(new Color(190, 195, 225));
+            setForeground(new Color(196, 190, 230));
             setContentAreaFilled(false);
             setBorderPainted(false);
             setFocusPainted(false);
@@ -129,8 +146,8 @@ public class SidebarPanel extends JPanel {
 
         void setActive(boolean active) {
             this.active = active;
-            icon.setColor(active ? Theme.ACCENT : new Color(170, 175, 210));
-            setForeground(active ? Color.WHITE : new Color(190, 195, 225));
+            icon.setColor(active ? Theme.GOLD : new Color(175, 168, 215));
+            setForeground(active ? Color.WHITE : new Color(196, 190, 230));
             setFont(Theme.font(active ? Font.BOLD : Font.PLAIN, 14));
             repaint();
         }
@@ -140,10 +157,14 @@ public class SidebarPanel extends JPanel {
             if (active || hover) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(active ? Theme.SIDEBAR_ACTIVE : new Color(37, 41, 80));
+                if (active) {
+                    g2.setPaint(new GradientPaint(0, 0, Theme.SIDEBAR_ACTIVE, getWidth(), 0, new Color(112, 64, 240, 90)));
+                } else {
+                    g2.setColor(new Color(255, 255, 255, 14));
+                }
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 14, 14);
                 if (active) {
-                    g2.setColor(Theme.ACCENT);
+                    g2.setColor(Theme.GOLD);
                     g2.fillRoundRect(0, 10, 4, getHeight() - 20, 4, 4);
                 }
                 g2.dispose();
@@ -152,23 +173,16 @@ public class SidebarPanel extends JPanel {
         }
     }
 
-    /** The round gradient logo with a coin symbol. */
+    /** The logo: a gold one-sen coin. */
     private static class LogoMark extends JComponent {
         LogoMark() {
-            setPreferredSize(new Dimension(42, 42));
+            setPreferredSize(new Dimension(44, 46));
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setPaint(new GradientPaint(0, 0, Theme.ACCENT, 42, 42, Theme.PURPLE));
-            g2.fillRoundRect(0, 0, 42, 42, 14, 14);
-            g2.setColor(Color.WHITE);
-            g2.setStroke(new BasicStroke(2.2f));
-            g2.drawOval(10, 10, 22, 22);
-            g2.setFont(Theme.font(Font.BOLD, 10));
-            g2.drawString("RM", 14, 25);
+            SenMascot.paintCoin(g2, 0, 0, 42, "sen");
             g2.dispose();
         }
     }
@@ -186,7 +200,7 @@ public class SidebarPanel extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(Theme.PURPLE);
+            g2.setPaint(new GradientPaint(0, 0, Theme.PURPLE, 36, 36, Theme.PINK));
             g2.fillOval(0, 0, 36, 36);
             g2.setColor(Color.WHITE);
             g2.setFont(Theme.font(Font.BOLD, 15));

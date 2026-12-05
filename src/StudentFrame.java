@@ -63,6 +63,12 @@ public class StudentFrame extends JFrame {
     private ProgressRing dashRing = new ProgressRing(118);
     private JLabel dashBudgetText = Theme.label("", Font.PLAIN, 12, Theme.MUTED);
     private JLabel tipLabel = new JLabel();
+    private SenMascot mascot = new SenMascot(74);
+    private JLabel moodLabel = new JLabel();
+    private BadgePanel badges = new BadgePanel();
+    private JLabel badgeTitle = Theme.cardTitle("Achievements");
+    private javax.swing.Timer countUp;   // animates the balance when the dashboard opens
+    private double shownBalance = 0;
     private DonutChartPanel donut;
     private TrendChartPanel trend;
     private JPanel recentList = verticalPanel();
@@ -114,7 +120,7 @@ public class StudentFrame extends JFrame {
     private int aiButtonCount = 0;
 
     public StudentFrame(BudgetApp app, Student student) {
-        super("SpendWise - " + student.getUsername());
+        super(Theme.APP_NAME + " - " + student.getUsername());
         this.app = app;
         this.tracker = app.getTracker();
         this.reports = new ReportGenerator(tracker);
@@ -237,7 +243,8 @@ public class StudentFrame extends JFrame {
         grid.setOpaque(false);
 
         // hero balance card with gradient
-        RoundedPanel hero = new RoundedPanel(new BorderLayout(0, 14), Theme.PURPLE, new Color(0, 160, 160));
+        RoundedPanel hero = new RoundedPanel(new BorderLayout(0, 14), Theme.PURPLE, Theme.PINK);
+        hero.setDecorated(true);
         hero.setBorder(new EmptyBorder(22, 26, 22, 26));
         JPanel heroTop = new JPanel(new BorderLayout(0, 4));
         heroTop.setOpaque(false);
@@ -263,20 +270,27 @@ public class StudentFrame extends JFrame {
         ringBody.add(dashBudgetText, BorderLayout.SOUTH);
         grid.add(card("Monthly budget", ringBody), at(2, 0, 1, 1, 0));
 
-        // tip of the day card
+        // "Sen says" card: the mascot reacts to the budget, plus the tip of the day
+        JPanel senTop = new JPanel(new BorderLayout(10, 0));
+        senTop.setOpaque(false);
+        senTop.add(mascot, BorderLayout.WEST);
+        moodLabel.setFont(Theme.font(Font.BOLD, 13));
+        moodLabel.setForeground(Theme.TEXT);
+        senTop.add(moodLabel, BorderLayout.CENTER);
         JPanel tipBody = new JPanel(new BorderLayout(0, 10));
         tipBody.setOpaque(false);
-        tipLabel.setFont(Theme.font(Font.PLAIN, 13));
-        tipLabel.setForeground(Theme.TEXT);
+        tipLabel.setFont(Theme.font(Font.PLAIN, 12));
+        tipLabel.setForeground(Theme.MUTED);
         tipLabel.setVerticalAlignment(JLabel.TOP);
         setTip(AIAssistant.tipOfTheDay());
         ModernButton coach = ModernButton.ghost("Ask the AI coach", Theme.PURPLE)
                 .withIcon(new NavIcon(NavIcon.SPARKLE, Theme.PURPLE, 14));
         coach.addActionListener(e -> showPage(5));
+        tipBody.add(senTop, BorderLayout.NORTH);
         tipBody.add(tipLabel, BorderLayout.CENTER);
         tipBody.add(coach, BorderLayout.SOUTH);
-        RoundedPanel tipCard = card("Tip of the day", tipBody);
-        tipCard.setCardColor(Theme.SOFT_PURPLE);
+        RoundedPanel tipCard = card("Sen says", tipBody);
+        tipCard.setCardColor(Theme.SOFT_GOLD);
         GridBagConstraints tc = at(3, 0, 1, 1, 0);
         tc.insets = new Insets(0, 0, 16, 0);
         grid.add(tipCard, tc);
@@ -290,15 +304,78 @@ public class StudentFrame extends JFrame {
         // recent + goals
         grid.add(card("Recent transactions", recentList), at(0, 2, 2, 2, 0.6));
         GridBagConstraints gc = at(2, 2, 2, 2, 0.6);
-        gc.insets = new Insets(0, 0, 0, 0);
+        gc.insets = new Insets(0, 0, 16, 0);
         grid.add(card("Savings goals", goalsMini), gc);
+
+        // achievement badges across the full width
+        RoundedPanel badgeCard = new RoundedPanel(new BorderLayout());
+        badgeCard.add(badgeTitle, BorderLayout.NORTH);
+        badgeCard.add(badges, BorderLayout.CENTER);
+        GridBagConstraints bc = at(0, 3, 4, 1, 0);
+        bc.insets = new Insets(0, 0, 0, 0);
+        grid.add(badgeCard, bc);
 
         // scroll when the window is shorter than the dashboard, so charts keep their size
         JScrollPane dashScroll = new JScrollPane(grid);
         dashScroll.setBorder(new EmptyBorder(0, 0, 0, 0));
         dashScroll.getViewport().setBackground(Theme.BG);
         dashScroll.getVerticalScrollBar().setUnitIncrement(16);
-        return page("Dashboard", "Hi " + username + ", here's your money at a glance.", dashScroll);
+        return page(greeting() + ", " + username, "Here's your money at a glance. Every sen counts.", dashScroll);
+    }
+
+    /** "Good morning", "Good afternoon" or "Good evening", from the clock. */
+    private static String greeting() {
+        int hour = java.time.LocalTime.now().getHour();
+        if (hour < 12) return "Good morning";
+        if (hour < 18) return "Good afternoon";
+        return "Good evening";
+    }
+
+    /** Counts the hero balance up from its last value to the new one in about half a second. */
+    private void animateBalance(double target) {
+        if (countUp != null) countUp.stop();
+        double start = shownBalance;
+        int steps = 18;
+        int[] step = {0};
+        countUp = new javax.swing.Timer(28, e -> {
+            step[0]++;
+            double t = step[0] / (double) steps;
+            double eased = 1 - Math.pow(1 - t, 3);
+            heroBalance.setText(InputHelper.formatRM(start + (target - start) * eased));
+            if (step[0] >= steps) {
+                ((javax.swing.Timer) e.getSource()).stop();
+                heroBalance.setText(InputHelper.formatRM(target));
+            }
+        });
+        shownBalance = target;
+        heroBalance.setText(InputHelper.formatRM(start));
+        countUp.start();
+    }
+
+    /** Works out which achievement badges the student has earned. */
+    private void refreshBadges(double income, double expense, Budget b) {
+        int count = tracker.countTransactionsFor(username);
+        SavingsGoal[] goals = tracker.getGoalsFor(username);
+        boolean goalReached = false;
+        for (int i = 0; i < goals.length; i++) {
+            if (goals[i].isComplete()) goalReached = true;
+        }
+        // under budget for this month and the two before it
+        boolean streak = true;
+        java.time.YearMonth ym = java.time.YearMonth.now();
+        for (int i = 0; i < 3; i++) {
+            String m = ym.minusMonths(i).toString();
+            Budget mb = tracker.findBudget(username, m);
+            if (mb == null || mb.isExceeded(tracker.getTotalExpense(username, m))) streak = false;
+        }
+        badges.clear();
+        badges.addBadge("First step", "Log a transaction", NavIcon.LIST, Theme.PURPLE, count >= 1);
+        badges.addBadge("Ten tracked", "Log 10 transactions", NavIcon.REPORT, new Color(9, 132, 227), count >= 10);
+        badges.addBadge("Budget boss", "Stay under budget", NavIcon.TARGET, Theme.INCOME, b != null && !b.isExceeded(expense));
+        badges.addBadge("In the green", "Earn more than you spend", NavIcon.WALLET, Theme.ACCENT, income > expense);
+        badges.addBadge("Goal getter", "Reach a savings goal", NavIcon.SPARKLE, Theme.PINK, goalReached);
+        badges.addBadge("3-month streak", "Under budget 3 months", NavIcon.DASHBOARD, Theme.GOLD_DARK, streak);
+        badgeTitle.setText("Achievements  ·  " + badges.getEarnedCount() + " of " + badges.getBadgeCount() + " earned");
     }
 
     /** One of the three small translucent stat boxes inside the hero card. */
@@ -313,7 +390,7 @@ public class StudentFrame extends JFrame {
     }
 
     private void setTip(String tip) {
-        tipLabel.setText("<html><body style='width:150px'>" + tip + "</body></html>");
+        tipLabel.setText("<html><body style='width:170px'><b>Tip:</b> " + tip + "</body></html>");
     }
 
     /** A row for lists of transactions: coloured dot, label, note/date, amount. */
@@ -968,7 +1045,7 @@ public class StudentFrame extends JFrame {
                 "A suggested limit for every category.", "Plan my budget",
                 () -> runAI("Plan my budget for this month.", () -> assistant.budgetPlan(username),
                         () -> assistant.offlineBudgetPlan(username))));
-        features.add(aiFeatureCard(NavIcon.TAG, new Color(253, 121, 168), "Smart categories",
+        features.add(aiFeatureCard(NavIcon.TAG, Theme.PINK, "Smart categories",
                 "AI picks the category from your note.", "Try it",
                 () -> showPage(2)));
 
@@ -1169,12 +1246,16 @@ public class StudentFrame extends JFrame {
         String month = InputHelper.currentMonth();
         double income = tracker.getTotalIncome(username, month);
         double expense = tracker.getTotalExpense(username, month);
-        heroBalance.setText(InputHelper.formatRM(tracker.getBalance(username)));
+        animateBalance(tracker.getBalance(username));
         heroIncome.setText(InputHelper.formatRM(income, true));
         heroExpense.setText(InputHelper.formatRM(-expense, true));
         heroNet.setText(InputHelper.formatRM(income - expense, true));
 
         Budget b = tracker.findBudget(username, month);
+        int mood = SenMascot.moodFor(b == null ? -1 : b.percentUsed(expense));
+        mascot.setMood(mood);
+        moodLabel.setText("<html><body style='width:110px'>" + SenMascot.lineFor(mood) + "</body></html>");
+        refreshBadges(income, expense, b);
         if (b == null) {
             dashRing.clear("not set");
             dashBudgetText.setText("Set one in Budget & Goals");

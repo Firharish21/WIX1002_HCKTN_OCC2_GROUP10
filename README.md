@@ -1,15 +1,17 @@
-# SpendWise: Student Budget & Expense Tracker
+# SENsible: Student Budget & Expense Tracker
+
+*Every sen makes sense.*
 
 **WIX1002 Fundamentals of Programming · Hackathon · Group 10 · Track 8: Fintech & Personal Finance**
 
-SpendWise is a Java app that helps university students track their allowance, part-time pay and spending. It warns them before they overspend, helps them save toward goals, and gives AI money coaching based on their real data. It has a **Java Swing GUI** and a **Scanner text menu**, and both share one backend.
+**SENsible** is a Java app that helps university students track their allowance, part-time pay and spending. It warns them before they overspend, helps them save toward goals, and gives AI money coaching based on their real data. It has a **Java Swing GUI** and a **Scanner text menu**, and both share one backend. The name comes from *sen*, the Malaysian cent: every sen counts, and spending it should make sense. Its mascot, **Sen**, is a one-sen coin whose face changes with your budget.
 
 - **SDG 1 (No Poverty):** students see where their allowance goes, so they don't run out of money before the month ends.
 - **SDG 4 (Quality Education), Target 4.4:** builds practical money skills.
 - **SDG 8 (Decent Work & Economic Growth), Target 8.10:** builds financial literacy and saving habits early.
 - **SDG 12 (Responsible Consumption):** category tracking makes wasteful spending visible.
 
-![Dashboard](docs/screenshots/02_dashboard.png)
+![Dashboard](docs/screenshots/02b_dashboard_full.png)
 
 ## Features
 
@@ -27,6 +29,8 @@ SpendWise is a Java app that helps university students track their allowance, pa
 | Change password | (text menu) | 9 |
 | **Savings goals**: create, add money, see progress, delete | Budget & Goals | 10 |
 | 6-month income vs. expense trend chart, tip of the day | Dashboard | |
+| **Sen the mascot** reacts to the budget (happy, okay, worried, over budget, sleepy) | Dashboard | |
+| **Achievement badges** (First step, Ten tracked, Budget boss, In the green, Goal getter, 3-month streak) | Dashboard | |
 
 ### Admin
 | Feature | GUI page | Text menu |
@@ -97,7 +101,7 @@ Fields are separated by `|`. The `|` character is removed from user input so it 
 
 Dates use `YYYY-MM-DD` and months use `YYYY-MM`. Lines that can't be parsed are skipped with a warning instead of crashing the program.
 
-## Class design (35 classes)
+## Class design (37 classes)
 
 ### Logic (20 classes)
 | Class | Purpose |
@@ -123,13 +127,13 @@ Dates use `YYYY-MM-DD` and months use `YYYY-MM`. Lines that can't be parsed are 
 | `AIServiceException` | Custom checked exception for AI failures |
 | `InvalidAmountException` | Custom checked exception for invalid money amounts |
 
-### GUI (15 classes)
+### GUI (17 classes)
 | Class | Purpose |
 |---|---|
-| `LoginFrame` | Illustrated welcome screen with login and register |
+| `LoginFrame` | Welcome screen with Sen and animated floating coins (`javax.swing.Timer`), login and register |
 | `StudentFrame` | Sidebar with 6 pages: Dashboard, Transactions, Add, Budget & Goals, Reports, AI Coach |
 | `AdminFrame` | Sidebar with 4 pages: Overview, Users, Categories, AI Log |
-| `SidebarPanel` | Dark navigation bar with icons, user avatar and log-out |
+| `SidebarPanel` | Gradient navigation bar with the coin logo, icons, user avatar and log-out |
 | `Theme` | Colours, fonts and helper methods for one consistent look |
 | `RoundedPanel` | Card with rounded corners, a soft shadow and an optional gradient |
 | `ModernButton` | Rounded button with hover effect |
@@ -141,12 +145,14 @@ Dates use `YYYY-MM-DD` and months use `YYYY-MM`. Lines that can't be parsed are 
 | `Toast` | Pop-up notification, e.g. "Saved T0012" |
 | `TransactionTableModel` | JTable model that reads straight from the transaction array |
 | `UserTableModel` | JTable model for the admin user list |
+| `SenMascot` | Sen, the coin mascot, drawn with Java 2D in 5 moods; also draws the logo coin |
+| `BadgePanel` | Achievement medals kept in parallel arrays; earned in colour, locked in grey |
 
 ## Requirement checklist
 
 | Requirement | Where it is met |
 |---|---|
-| At least 10 classes | 35 classes in `src/` |
+| At least 10 classes | 37 classes in `src/` |
 | Text menu that reads input with `Scanner` | `BudgetApp`, `Student.showMenu()`, `Admin.showMenu()`, `InputHelper` |
 | Plain arrays + `int` counter; no `ArrayList`/`LinkedList`/`HashMap` | `User[]`+`userCount`, `Transaction[]`+`transactionCount`, `Budget[]`+`budgetCount`, `SavingsGoal[]`+`goalCount`, `String[]`+`count` |
 | Loops for search, add, delete | `BudgetTracker` (add grows the array by copying; delete shifts elements left), `UserManager`, `Category` |
@@ -181,6 +187,12 @@ Dates use `YYYY-MM-DD` and months use `YYYY-MM`. Lines that can't be parsed are 
 | Classes and objects: constructors, **constructor overloading**, encapsulation, `static`, `this` | `SavingsGoal` (2 constructors), private fields with getters, static `Category` |
 | Inheritance and polymorphism (extra) | `User`, `Transaction` hierarchies |
 | Exceptions (extra) | Custom checked exceptions, `try/catch` everywhere input or I/O can fail |
+
+## UI design
+
+Violet and pink for the brand, *sen* gold for the logo and highlights, green for money in and red for money out.
+
+![SENsible UI design sheet](docs/screenshots/16_ui_design.png)
 
 ## Screenshots
 

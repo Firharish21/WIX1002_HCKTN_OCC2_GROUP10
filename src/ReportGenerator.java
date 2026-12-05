@@ -18,7 +18,7 @@ public class ReportGenerator {
         StringBuilder sb = new StringBuilder();
 
         sb.append("==================================================\n");
-        sb.append("            STUDENT BUDGET MONTHLY REPORT\n");
+        sb.append("        SENsible - STUDENT MONTHLY REPORT\n");
         sb.append("==================================================\n");
         sb.append("User      : ").append(username).append("\n");
         sb.append("Month     : ").append(month).append("\n");

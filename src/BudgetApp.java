@@ -68,8 +68,8 @@ public class BudgetApp {
     /** Main menu loop: login, register, or exit. */
     public void run() {
         System.out.println("==================================================");
-        System.out.println("          STUDENT BUDGET TRACKER");
-        System.out.println("   Track your money, hit your goals, save more.");
+        System.out.println("     SENsible - STUDENT BUDGET TRACKER");
+        System.out.println("          Every sen makes sense.");
         System.out.println("==================================================");
         if (!aiHelper.hasKey()) {
             System.out.println("(AI advice is offline: no API key in config.txt)");
