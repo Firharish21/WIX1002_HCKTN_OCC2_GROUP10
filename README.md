@@ -13,6 +13,16 @@
 
 ![Dashboard](docs/screenshots/02b_dashboard_full.png)
 
+## Try it online
+
+**Live demo: https://sensible-2h3.pages.dev**
+
+This is the same Java Swing app from this repository, compiled from `src/` and running in the browser with [CheerpJ](https://cheerpj.com). Nothing to install: open the link on a computer and wait 20–40 seconds the first time while the Java runtime loads. Log in with `demo / demo123` (student) or `admin / admin123` (admin).
+
+- Data is still saved to `.txt` files (`data/`, `reports/`, `ai_log.txt`), in a private folder inside your browser.
+- The AI coach works as usual: `AIHelper` sends its `HttpURLConnection` request to the website, which adds the API key on the server, so the key is never in the browser.
+- To run the project the normal way, see [How to run](#how-to-run) below.
+
 ## Features
 
 ### Student
